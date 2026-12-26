@@ -13,7 +13,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hind+Siliguri:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261216e">
+  <link rel="stylesheet" href="css/style.css?v=20261226nosrch">
 
   <link rel="stylesheet" href="css/listening_trainer.css?v=2026112201">
   <link rel="stylesheet" href="css/reading_exam_trainer.css?v=1795412000000">
@@ -1910,8 +1910,8 @@
               <h1>IELTS Listening <em>Practice Hub</em></h1>
               <p class="lph-lead">Real exam-style audio, quick daily drills and natural English podcasts. Start with the
                 full tests, then keep your ears sharp every day.</p>
-              <a class="lph-start" href="https://www.youtube.com/playlist?list=PLk3JH4jmmxumS9wmzJUphY2OdlMrDVOMn"
-                target="_blank" rel="noopener noreferrer">Start Listening Test &rarr;</a>
+              <a class="lph-start" href="#listening-paraphrases"
+                onclick="window.ListeningParaphrases.openHub(); return false;">Start Listening Test &rarr;</a>
             </div>
 
             <div class="lph-scene" aria-hidden="true">
@@ -2854,6 +2854,134 @@
           </div>
         </a>
       </div>
+    </main>
+
+    <footer class="app-global-footer">
+      <div class="wrap">
+        <span><img src="assets/images/ielts-warrior-logo.png?v=8" alt="IELTS Warrior" class="footer-inline-logo">
+          &nbsp;Authentic Cambridge Practice</span>
+        <span><a href="mailto:ieltswarriors71@gmail.com">ieltswarriors71@gmail.com</a> &nbsp; <a
+            href="tel:+8801805997295">+880 1805997295</a></span>
+        <span>&copy; 2026 Abraham Rifat &nbsp;<a class="top" href="#top"
+            onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;">&uarr; Top</a></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       7B. LISTENING PARAPHRASES 30-DAY HUB (#listening-paraphrase-view)
+       Exact match to IELTS Essay Skill Builder layout
+       ======================================================================== -->
+  <div id="listening-paraphrase-view" class="view-screen">
+    <header class="lp-clean-nav" aria-label="Listening Paraphrases Navigation">
+      <div class="lp-clean-nav-inner">
+        <button type="button" class="lp-clean-back"
+          onclick="window.ListeningParaphrases.backToListening(); return false;">
+          &larr; Back to Listening
+        </button>
+        <div class="lp-clean-center">
+          <button type="button" class="lp-filter-pill active" data-range="all"
+            onclick="window.ListeningParaphrases.filterRange('all')">All (30)</button>
+          <button type="button" class="lp-filter-pill" data-range="1-10"
+            onclick="window.ListeningParaphrases.filterRange('1-10')">Day 1&ndash;10</button>
+          <button type="button" class="lp-filter-pill" data-range="11-20"
+            onclick="window.ListeningParaphrases.filterRange('11-20')">Day 11&ndash;20</button>
+          <button type="button" class="lp-filter-pill" data-range="21-30"
+            onclick="window.ListeningParaphrases.filterRange('21-30')">Day 21&ndash;30</button>
+        </div>
+        <button type="button" class="lp-clean-cta"
+          onclick="window.ListeningParaphrases.openNextDay(); return false;">
+          Next Day &rarr;
+        </button>
+      </div>
+    </header>
+
+    <section class="plan lp-esb-plan">
+      <div class="wrap lp-esb-wrap">
+        <div class="head">
+          <h2>30-Day Listening Paraphrases</h2>
+        </div>
+        <div class="grid lp-esb-grid">
+          <div class="tracker lp-days-grid" id="lp-days-grid"></div>
+          <div class="esb-meter-col">
+            <div class="meter">
+              <strong id="lp-progress-pct">0%</strong>
+              <div class="bar"><i id="lp-progress-bar"></i></div>
+              <p id="lp-progress-text">0 of 30 days done</p>
+            </div>
+            <p class="esb-meter-desc">269 Cambridge IELTS Question &rarr; Audio paraphrase pairs divided across 30 daily practice sheets. Each day has 9 pairs (Day 30 has 8). Click any number to open its sheet and use Hide Answers mode to test yourself.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-global-footer">
+      <div class="wrap">
+        <span><img src="assets/images/ielts-warrior-logo.png?v=8" alt="IELTS Warrior" class="footer-inline-logo">
+          &nbsp;Authentic Cambridge Practice</span>
+        <span><a href="mailto:ieltswarriors71@gmail.com">ieltswarriors71@gmail.com</a> &nbsp; <a
+            href="tel:+8801805997295">+880 1805997295</a></span>
+        <span>&copy; 2026 Abraham Rifat &nbsp;<a class="top" href="#top"
+            onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;">&uarr; Top</a></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       7C. LISTENING PARAPHRASES DAY SHEET (#lp-day-view)
+       ======================================================================== -->
+  <div id="lp-day-view" class="view-screen">
+    <header class="lp-clean-nav" aria-label="Day Sheet Navigation">
+      <div class="lp-clean-nav-inner">
+        <button type="button" class="lp-clean-back"
+          onclick="window.ListeningParaphrases.openHub(); return false;">
+          &larr; Back to 30 Days
+        </button>
+        <div class="lp-clean-center">
+          <button type="button" class="lp-clean-tool" onclick="window.ListeningParaphrases.adjustFont(-1)" aria-label="Decrease text size">A&minus;</button>
+          <button type="button" class="lp-clean-tool" onclick="window.ListeningParaphrases.adjustFont(1)" aria-label="Increase text size">A+</button>
+        </div>
+        <button type="button" id="lp-mark-done-btn" class="lp-clean-done"
+          onclick="window.ListeningParaphrases.toggleDone(); return false;">Mark as Done</button>
+      </div>
+    </header>
+
+    <main class="lp-stage">
+      <article class="lp-sheet" id="lp-sheet">
+        <div class="lp-sheet-head">
+          <p class="lp-eyebrow" id="lp-day-eyebrow">CAMBRIDGE IELTS LISTENING · DAY 1 OF 30</p>
+          <h1 id="lp-day-title">Day 1: Listening Paraphrases</h1>
+          <p class="lp-sub" id="lp-day-sub">Paraphrases #1–#9 (9 pairs)</p>
+          <hr class="lp-rule">
+        </div>
+
+        <div class="lp-controls">
+          <label class="lp-hide-toggle">
+            <input type="checkbox" id="lp-hide-cb" onchange="window.ListeningParaphrases.toggleHideAnswers(this.checked)">
+            <span>Hide answers (tap to reveal)</span>
+          </label>
+        </div>
+
+        <div class="lp-table-wrap">
+          <table id="lp-table" class="lp-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Question</th>
+                <th>Audio</th>
+              </tr>
+            </thead>
+            <tbody id="lp-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="lp-day-pager">
+          <button type="button" id="lp-prev-day-btn" class="lp-pager-btn"
+            onclick="window.ListeningParaphrases.openDay(Math.max(1, (parseInt((document.getElementById('lp-day-title').textContent.match(/\d+/)||[1])[0],10))-1))">&larr; Previous Day</button>
+          <button type="button" id="lp-next-day-btn" class="lp-pager-btn primary"
+            onclick="window.ListeningParaphrases.openDay(Math.min(30, (parseInt((document.getElementById('lp-day-title').textContent.match(/\d+/)||[1])[0],10))+1))">Next Day &rarr;</button>
+        </div>
+      </article>
     </main>
 
     <footer class="app-global-footer">
@@ -4323,7 +4451,8 @@
   <script src="js/task1_new_data.js?v=20261221a"></script>
   <script src="js/notes_pack_data.js?v=20261221a"></script>
   <script src="js/spelling_practice.js?v=20261222s"></script>
-  <script src="js/app.js?v=20261222done"></script>
+  <script src="js/listening_paraphrases.js?v=20261226lp3"></script>
+  <script src="js/app.js?v=20261226dr"></script>
   <script src="js/writing_practice.js?v=2026111809"></script>
 
   <!-- ========================================================================

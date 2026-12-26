@@ -1234,15 +1234,69 @@
     renderRoadmapCalendar(filter);
   }
 
+  function getRoutineDateLabel(dayNumber) {
+    // Anchored to Day 2 = Sunday, 27/12/2026 => Day 1 = Saturday, 26/12/2026
+    const base = new Date(2026, 11, 26); // Month is 0-indexed (11 = December)
+    base.setDate(base.getDate() + (Number(dayNumber) - 1));
+    const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const dd = String(base.getDate()).padStart(2, '0');
+    const mm = String(base.getMonth() + 1).padStart(2, '0');
+    const yyyy = base.getFullYear();
+    return `Day ${dayNumber} · ${weekdays[base.getDay()]}, ${dd}/${mm}/${yyyy}`;
+  }
+
+  function buildDailyRoutineHtml(dayNumber) {
+    const items = [
+      { title: 'Shadowing', desc: `Complete Shadowing 1, Practice ${dayNumber}.` },
+      { title: 'Reading Skills Build-Up', desc: `Complete the Day ${dayNumber} passage.` },
+      { title: 'BBC Podcast', desc: 'Listen to one podcast twice.' },
+      { title: 'Writing Skills Build-Up', desc: `Complete Day ${dayNumber} Writing Analysis and write by following the examples.` },
+      { title: 'TED Talks', desc: 'Practice audio listening.' },
+      { title: 'Vocabulary', desc: `Complete Day ${dayNumber}.` },
+      { title: 'Reading Paraphrase', desc: `Complete Day ${dayNumber}.` },
+      { title: 'Short Listening Practice', desc: 'Complete two listening exercises.' },
+      { title: 'Spelling Practice (Optional)', desc: `Complete Day ${dayNumber} if you need extra practice.` }
+    ];
+    const dateLabel = getRoutineDateLabel(dayNumber);
+    return `
+      <div class="iw-dr-wrap" data-dr-day="${dayNumber}">
+        <div class="iw-dr-head">
+          <div class="iw-dr-brand">IELTS WARRIORS</div>
+          <p class="iw-dr-date">${dateLabel}</p>
+          <div class="iw-dr-progress-track" aria-hidden="true">
+            <div class="iw-dr-progress-fill" id="iw-dr-progress-fill" style="width:0%"></div>
+          </div>
+          <p class="iw-dr-count" id="iw-dr-count">0 / ${items.length} done</p>
+        </div>
+        <div class="iw-dr-list">
+          ${items.map((it, idx) => `
+            <label class="iw-dr-item" data-idx="${idx}">
+              <input type="checkbox" id="d${dayNumber}-dr-${idx + 1}" class="iw-dr-cb">
+              <span class="iw-dr-text">
+                <b>${it.title}</b>
+                <small>${it.desc}</small>
+              </span>
+            </label>
+          `).join('')}
+        </div>
+        <div class="iw-dr-goal">
+          <b>Daily Goal:</b> Complete all the core tasks and focus on understanding, pronunciation, vocabulary, and accuracy.
+        </div>
+        <div class="iw-dr-actions">
+          <button type="button" class="iw-dr-reset-btn" id="iw-dr-reset-btn">Reset Day ${dayNumber}</button>
+        </div>
+      </div>
+    `;
+  }
+
   function openRoadmapDayModal(dayNumber) {
     state.currentSelectedDay = dayNumber;
     renderRoadmapCalendar(state.currentRoadmapFilter || 'all');
-    const tasks = getRoadmapTasks();
     const completed = getCompletedRoadmapDays();
     const isDone = completed.includes(dayNumber);
 
     if (dom.modalDayTitle) {
-      dom.modalDayTitle.textContent = `Day ${dayNumber} Task`;
+      dom.modalDayTitle.textContent = `Day ${dayNumber} Daily Routine`;
     }
 
     // Determine Phase Tag
@@ -1252,22 +1306,44 @@
     else if (dayNumber > 45) phase = 'Phase 4: Final Exam Readiness';
     if (dom.modalPhaseTag) dom.modalPhaseTag.textContent = phase;
 
-    let contentHtml = tasks[dayNumber] || "<div style='text-align:center; padding: 20px; color:#666;'>এই দিনের টাস্ক খুব শীঘ্রই আপডেট করা হবে! বেসিক ইমপ্রুভমেন্টের ওপর ফোকাস রাখুন।</div>";
     if (dom.modalTaskDetails) {
-      dom.modalTaskDetails.innerHTML = contentHtml;
+      dom.modalTaskDetails.innerHTML = buildDailyRoutineHtml(dayNumber);
+      const storageKey = `ielts-day${dayNumber}`;
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem(storageKey)) || []; } catch (_) { saved = []; }
 
-      // Restore and bind individual task checkboxes
-      const checkboxes = dom.modalTaskDetails.querySelectorAll('input[type="checkbox"]');
-      checkboxes.forEach((cb, idx) => {
-        const boxId = cb.id || `d${dayNumber}-t${idx + 1}`;
-        const key = `mis_task_checkbox_${dayNumber}_${boxId}`;
-        const savedChecked = localStorage.getItem(key) === 'true';
-        cb.checked = savedChecked || isDone;
+      const checkboxes = Array.from(dom.modalTaskDetails.querySelectorAll('.iw-dr-cb'));
+      const fillEl = document.getElementById('iw-dr-progress-fill');
+      const countEl = document.getElementById('iw-dr-count');
+      const resetBtn = document.getElementById('iw-dr-reset-btn');
 
-        cb.addEventListener('change', () => {
-          localStorage.setItem(key, cb.checked);
+      const syncRoutine = () => {
+        const vals = checkboxes.map(cb => cb.checked);
+        const doneN = vals.filter(Boolean).length;
+        const pct = checkboxes.length ? Math.round((doneN / checkboxes.length) * 100) : 0;
+        if (fillEl) fillEl.style.width = pct + '%';
+        if (countEl) countEl.textContent = `${doneN} / ${checkboxes.length} done`;
+        checkboxes.forEach(cb => {
+          const lbl = cb.closest('.iw-dr-item');
+          if (lbl) lbl.classList.toggle('is-checked', cb.checked);
         });
+        try { localStorage.setItem(storageKey, JSON.stringify(vals)); } catch (_) {}
+      };
+
+      checkboxes.forEach((cb, k) => {
+        cb.checked = isDone ? true : !!saved[k];
+        cb.addEventListener('change', syncRoutine);
       });
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          checkboxes.forEach(cb => { cb.checked = false; });
+          try { localStorage.removeItem(storageKey); } catch (_) {}
+          syncRoutine();
+        });
+      }
+
+      syncRoutine();
     }
 
     if (dom.completeTaskBtn) {
@@ -1275,7 +1351,7 @@
         dom.completeTaskBtn.textContent = 'Mark as Incomplete ↺';
         dom.completeTaskBtn.style.background = '#475569';
       } else {
-        dom.completeTaskBtn.textContent = 'Mark as Complete ';
+        dom.completeTaskBtn.textContent = 'Mark as Complete';
         dom.completeTaskBtn.style.background = 'linear-gradient(135deg, #0e332d 0%, #1b5e52 100%)';
       }
     }
